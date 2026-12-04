@@ -66,7 +66,7 @@ void ClientManager::updateClient(int clientId, const std::string& firstName, con
         sql += updates[i] + (i + 1 < updates.size() ? ", " : "");
     }
     sql += " WHERE id = $" + std::to_string(params.size() + 1) + ";";
-    params.append(clientId);   // <-- было emplace_back
+    params.append(clientId);
 
     txn.exec(sql, params);
     txn.commit();
@@ -87,7 +87,7 @@ void ClientManager::deleteClient(int clientId) {
     std::cout << "Client " << clientId << " and their phones deleted.\n";
 }
 
-void ClientManager::findClients(const std::string& query) {
+std::vector<int> ClientManager::findClients(const std::string& query) {
     pqxx::work txn(m_conn);
     std::string sql =
         "SELECT c.id, c.first_name, c.last_name, c.email, p.phone_number "
@@ -100,14 +100,21 @@ void ClientManager::findClients(const std::string& query) {
     std::string pattern = "%" + query + "%";
     pqxx::result res = txn.exec(sql, pqxx::params{pattern});
 
+    std::vector<int> foundIds;
+
     std::cout << "Search results for '" << query << "':\n";
     for (const auto& row : res) {
-        std::cout << "ID: " << row["id"].as<int>()
-        << " | " << row["first_name"].as<std::string>()
-        << " " << row["last_name"].as<std::string>()
-        << " | Email: " << row["email"].as<std::string>("NULL")
-        << " | Phone: " << row["phone_number"].as<std::string>("none")
-        << "\n";
+        int id = row["id"].as<int>();
+        foundIds.push_back(id);
+
+        std::cout << "ID: " << id
+                  << " | " << row["first_name"].as<std::string>()
+                  << " " << row["last_name"].as<std::string>()
+                  << " | Email: " << row["email"].as<std::string>("NULL")
+                  << " | Phone: " << row["phone_number"].as<std::string>("none")
+                  << "\n";
     }
     txn.commit();
+    
+    return foundIds;
 }
