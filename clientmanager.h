@@ -23,7 +23,7 @@ public:
 
     void deleteClient(int clientId);
 
-    void findClients(const std::string& query);
+    std::vector<int> findClients(const std::string& query);
 
 private:
     pqxx::connection m_conn;
