@@ -9,7 +9,6 @@ int main(int argc, char *argv[]) {
 
     try {
         ClientManager manager(connStr);
-
         manager.createTables();
 
         int aliceId = manager.addClient("Alice", "Smith", "alice@example.com");
@@ -21,12 +20,18 @@ int main(int argc, char *argv[]) {
 
         manager.updateClient(bobId, "", "Johnson-Smith", "bob.new@example.com");
 
-        manager.findClients("Alice");
+        std::vector<int> aliceIds = manager.findClients("Alice");
+        
+        std::cout << "-> Returned IDs for 'Alice': ";
+        for (int id : aliceIds) {
+            std::cout << id << " ";
+        }
+        std::cout << "\n\n";
+
         manager.findClients("Johnson");
         manager.findClients("+7-900");
 
         manager.deletePhone(1);
-
         manager.deleteClient(bobId);
 
         manager.findClients("Bob");
